@@ -1,0 +1,23 @@
+# Componentes de terceros
+
+Este proyecto es independiente; no está afiliado a Splashtop, Apple, HASHI ni Tandem. Los nombres de productos se usan para identificar interoperabilidad y pertenecen a sus respectivos titulares. No se incluye software ni recursos de Splashtop o Apple.
+
+## HASHI
+
+[HASHI](https://github.com/ASPRNG-PRGMR/hashi), de The HASHI contributors. Se incorpora sin modificaciones mediante el submódulo `hashi`, fijado a `a62f85563a6920f5e3b3aba78f19818f34f0472b`. El proyecto ofrece licencia MIT o Apache-2.0, a elección. Para esta distribución se elige MIT; el aviso de copyright y la licencia íntegra están en `hashi/LICENSE-MIT`. El texto Apache se conserva en `hashi/LICENSE-APACHE`. Consulte también los avisos del propio submódulo.
+
+## Tandem y protocolos Wayland
+
+`kwin-helper/tandem-kwin-helper.c` y `kwin-helper/Makefile` proceden de [Tandem](https://github.com/saharshbaiju/tandem), revisión `8bc21522e7d9d665fcfd57651283f25aa34da69e`, ruta `linux/kwin-helper/`. Se copian sin modificaciones. Tandem se distribuye bajo GPL-3.0; se incluye su licencia en `kwin-helper/LICENSE` y en `LICENSE`.
+
+Los archivos de `kwin-helper/protocols/` proceden de Tandem, que los identifica como copias sin cambios de plasma-wayland-protocols 1.23.0 y wayland-protocols 1.50:
+
+- `fake-input.xml`: Copyright 2015 Martin Gräßlin, LGPL-2.1-or-later.
+- `zkde-screencast-unstable-v1.xml`: Copyright 2020–2021 Aleix Pol Gonzalez, LGPL-2.1-or-later.
+- `xdg-output-unstable-v1.xml`: Copyright 2017 Red Hat Inc., licencia MIT incluida en el propio archivo.
+
+Los avisos originales se conservan en los archivos XML y el texto de LGPL-2.1-or-later está en `licencias/LGPL-2.1-or-later.txt`.
+
+## Dependencias instaladas por separado
+
+Python, Pillow, PyGObject, GTK, Ayatana AppIndicator, GStreamer, PipeWire, Wayland, KDE Plasma y usbmuxd son proyectos independientes sujetos a sus respectivas licencias. Este repositorio de código fuente no los redistribuye. Las obligaciones y avisos de una distribución binaria deben evaluarse para todos los componentes incluidos en ella.
