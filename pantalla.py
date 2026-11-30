@@ -51,6 +51,15 @@ def configuracion_pantallas():
         return None
 
 
+def enviar_fotograma(session, fps=15):
+    """Envía un fotograma y respeta el límite de frecuencia entre llamadas."""
+    inicio = time.monotonic()
+    session.run(frames=1)
+    tiempo_restante = 1 / fps - (time.monotonic() - inicio)
+    if tiempo_restante > 0:
+        time.sleep(tiempo_restante)
+
+
 def main():
     global sesion_conservada
     parser = argparse.ArgumentParser(description='Pantalla virtual KDE para XDisplay')
@@ -109,7 +118,7 @@ def main():
         while end is None or time.monotonic() < end:
             if helper.poll() is not None:
                 raise RuntimeError('La pantalla virtual se cerró en KDE.')
-            session.run(frames=1)
+            enviar_fotograma(session)
             if time.monotonic() >= proxima_revision:
                 actual = configuracion_pantallas()
                 proxima_revision = time.monotonic() + 1.5

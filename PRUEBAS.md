@@ -1,0 +1,18 @@
+# Pruebas
+
+## Entorno utilizado
+
+CachyOS x86_64, KDE Plasma 6 Wayland e iPad `iPad2,5` con iOS 9.3.5 y Splashtop Wired XDisplay conectado por USB. Los resultados describen únicamente este equipo y no garantizan el comportamiento en otros sistemas.
+
+## Comprobaciones
+
+- Detección del iPad por usbmuxd e intercambio con XDisplay.
+- Imagen en el iPad, pantalla extendida y duplicada; cambios de modo comprobados de forma interactiva.
+- La interfaz abre y puede ocultarse y recuperarse desde la bandeja. El menú incluye la opción de salir y desconectar.
+- HASHI: `python3 -m unittest discover -s tests -t .` desde `hashi/python`: 289 pruebas, 11 omitidas en el entorno de la prueba.
+- iDisplayConnect: `.venv/bin/python -m unittest discover -s tests -v` comprueba el ritmo del bucle de envío.
+- Se ha construido un AppImage y comprobado su arranque, conexión USB e imagen en el equipo indicado. El AppImage conserva dependencias del sistema, por lo que no se ha validado como paquete universal.
+
+## Rendimiento
+
+Durante una sesión conectada de la beta inicial se observó aproximadamente 41,2 % de un núcleo de CPU y 77,8 MiB de memoria residente para el proceso de transmisión en una muestra de 10 segundos. Es una medición puntual, no una prueba comparativa controlada; puede variar con el contenido, equipo y configuración. No se midieron latencia, consumo de GPU ni estabilidad prolongada. Se identificó un límite de frecuencia que no se aplicaba correctamente y se modificó el bucle para respetar 15 fotogramas por segundo como máximo. En una segunda muestra de 10 segundos con la versión corregida se observaron aproximadamente 21,3 % de un núcleo y 73,3 MiB; se confirmó visualmente la imagen en el iPad. Las muestras no se realizaron con una carga visual controlada, por lo que no permiten atribuir toda la diferencia exclusivamente al cambio.
