@@ -21,3 +21,7 @@ Los avisos originales se conservan en los archivos XML y el texto de LGPL-2.1-or
 ## Dependencias instaladas por separado
 
 Python, Pillow, PyGObject, GTK, Ayatana AppIndicator, GStreamer, PipeWire, Wayland, KDE Plasma y usbmuxd son proyectos independientes sujetos a sus respectivas licencias. Este repositorio de código fuente no los redistribuye. Las obligaciones y avisos de una distribución binaria deben evaluarse para todos los componentes incluidos en ella.
+
+## Candidato AppImage
+
+El procedimiento de `packaging/` crea un AppImage que incorpora Pillow 13.0.0 y las bibliotecas nativas de su wheel. El paquete conserva el archivo `pillow-13.0.0.dist-info/licenses/LICENSE` y sus inventarios SBOM. También incorpora una variante del runtime de [AppImage type2-runtime](https://github.com/AppImage/type2-runtime), revisión `fedfad51acc2860b2916a1eef32ba4a500ff31ef`, compilada con squashfuse 0.5.2 y enlazada dinámicamente con libfuse3 del sistema. La variante modifica las opciones de compilación respecto de upstream y no aplica su parche a libfuse; la receta está en `packaging/crear-runtime-dinamico.sh`. Los avisos del runtime y squashfuse se incluyen en el paquete. Las demás dependencias dinámicas se obtienen del sistema del usuario; la información de construcción y sus límites están en `packaging/README.md`.

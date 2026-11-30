@@ -22,4 +22,4 @@ El programa compila el auxiliar en el primer inicio si es necesario. La opción 
 
 ## Licencia
 
-El código propio se distribuye bajo [GPL-3.0](LICENSE). Los componentes de terceros conservan sus propias licencias y avisos; consulta [THIRD_PARTY.md](THIRD_PARTY.md). Este repositorio publica código fuente; el AppImage local anterior no forma parte de esta publicación.
+El código propio se distribuye bajo [GPL-3.0](LICENSE). Los componentes de terceros conservan sus propias licencias y avisos; consulta [THIRD_PARTY.md](THIRD_PARTY.md). Las recetas experimentales y requisitos para construir un AppImage se describen en [packaging/README.md](packaging/README.md).

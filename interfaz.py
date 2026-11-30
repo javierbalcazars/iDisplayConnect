@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Control de iDisplayConnect y acceso desde la bandeja de KDE."""
+import importlib.util
 import os
 import pathlib
 import signal
@@ -71,6 +72,10 @@ class Aplicacion:
     def alternar(self, *_):
         if self.proceso is not None:
             self.detener()
+            return
+        if importlib.util.find_spec('PIL') is None:
+            self.estado.set_text('Falta una dependencia')
+            self.detalle.set_text('Instala Pillow para Python en tu sistema y vuelve a intentarlo.')
             return
         self.solicitud_parada = False
         self.conectado = False
