@@ -1,6 +1,9 @@
 /*
  * tandem-kwin-helper - Tandem's virtual monitor and touch input on KDE Plasma.
  *
+ * iDisplayConnect modification: destroy_helper also releases XDisplay's
+ * emulated left mouse button if the USB session ends during a press.
+ *
  * KWin offers what Tandem needs only as Wayland protocols, so this small
  * native client does the Wayland side and the Python daemon (backends/kde.py)
  * drives it over stdin/stdout:

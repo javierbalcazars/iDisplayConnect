@@ -8,7 +8,7 @@ Este proyecto es independiente; no está afiliado a Splashtop, Apple, HASHI ni T
 
 ## Tandem y protocolos Wayland
 
-`kwin-helper/tandem-kwin-helper.c` y `kwin-helper/Makefile` proceden de [Tandem](https://github.com/saharshbaiju/tandem), revisión `8bc21522e7d9d665fcfd57651283f25aa34da69e`, ruta `linux/kwin-helper/`. Se copian sin modificaciones. Tandem se distribuye bajo GPL-3.0; se incluye su licencia en `kwin-helper/LICENSE` y en `LICENSE`.
+`kwin-helper/tandem-kwin-helper.c` y `kwin-helper/Makefile` proceden de [Tandem](https://github.com/saharshbaiju/tandem), revisión `8bc21522e7d9d665fcfd57651283f25aa34da69e`, ruta `linux/kwin-helper/`. El auxiliar está modificado por iDisplayConnect: al cerrarse, también libera el botón izquierdo emulado para evitar dejar un clic pulsado si se interrumpe la sesión USB. Tandem se distribuye bajo GPL-3.0; se conservan los avisos y se incluye la licencia en `kwin-helper/LICENSE` y en `LICENSE`.
 
 Los archivos de `kwin-helper/protocols/` proceden de Tandem, que los identifica como copias sin cambios de plasma-wayland-protocols 1.23.0 y wayland-protocols 1.50:
 
