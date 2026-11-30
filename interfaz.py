@@ -39,6 +39,15 @@ class Aplicacion:
         self.detalle.set_justify(Gtk.Justification.CENTER)
         self.detalle.set_max_width_chars(45)
         caja.pack_start(self.detalle, False, False, 0)
+        opciones = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        opciones.set_halign(Gtk.Align.CENTER)
+        opciones.pack_start(Gtk.Label(label='Velocidad máxima:'), False, False, 0)
+        self.velocidad = Gtk.ComboBoxText()
+        self.velocidad.append('30', '30 fps')
+        self.velocidad.append('60', '60 fps')
+        self.velocidad.set_active_id('30')
+        opciones.pack_start(self.velocidad, False, False, 0)
+        caja.pack_start(opciones, False, False, 0)
         self.boton = Gtk.Button(label='Conectar')
         self.boton.connect('clicked', self.alternar)
         caja.pack_start(self.boton, False, False, 0)
@@ -83,9 +92,10 @@ class Aplicacion:
         self.detalle.set_text('Buscando el iPad y preparando la pantalla virtual.')
         self.boton.set_label('Cancelar conexión')
         self.accion.set_label('Cancelar conexión')
+        self.velocidad.set_sensitive(False)
         try:
             self.proceso = subprocess.Popen(
-                [sys.executable, '-u', str(BASE / 'pantalla.py')],
+                [sys.executable, '-u', str(BASE / 'pantalla.py'), '--fps', self.velocidad.get_active_id()],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 bufsize=1, start_new_session=True)
         except OSError as error:
@@ -94,6 +104,7 @@ class Aplicacion:
             self.detalle.set_text(str(error))
             self.boton.set_label('Conectar')
             self.accion.set_label('Conectar')
+            self.velocidad.set_sensitive(True)
             return
         proceso = self.proceso
         def escuchar():
@@ -141,6 +152,7 @@ class Aplicacion:
         self.accion.set_label('Conectar')
         self.boton.set_sensitive(True)
         self.accion.set_sensitive(True)
+        self.velocidad.set_sensitive(True)
         if self.cerrando:
             self.indicador.set_status(Indicator.IndicatorStatus.PASSIVE)
             Gtk.main_quit()
