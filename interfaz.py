@@ -54,7 +54,7 @@ class Aplicacion:
         self.velocidad.set_size_request(82, 34)
         self.velocidad.append('30', '30 fps')
         self.velocidad.append('60', '60 fps')
-        self.velocidad.set_active_id('30')
+        self.velocidad.set_active_id('60')
         opciones.pack_start(self.velocidad, False, False, 0)
         caja.pack_start(opciones, False, False, 0)
         self.boton = Gtk.Button(label='Conectar')

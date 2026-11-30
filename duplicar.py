@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Duplicación experimental del escritorio KDE hacia XDisplay mediante HASHI."""
+"""Modo antiguo experimental de duplicación con Spectacle; se conserva como referencia."""
 import argparse
 import pathlib
 import subprocess

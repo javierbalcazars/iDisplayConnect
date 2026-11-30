@@ -19,18 +19,32 @@ class CapturaKWin(host.PipeWireFrameSource):
     """Acepta cambios de resolución de KDE y adapta la imagen al iPad."""
 
     def start(self):
-        original = host.capture_pipeline_description
-        def pipeline(node_id, width, height, fps):
-            return original(node_id, width, height, fps).replace(
-                "videoconvert ! ", "videoconvert ! videoscale ! ")
-        host.capture_pipeline_description = pipeline
-        try:
-            super().start()
-        finally:
-            host.capture_pipeline_description = original
+        import gi
+        gi.require_version('Gst', '1.0')
+        gi.require_version('GstApp', '1.0')
+        from gi.repository import Gst, GstApp  # GstApp habilita try_pull_sample
+        if not Gst.is_initialized():
+            Gst.init(None)
+        pipeline = (
+            f'pipewiresrc path={self.node_id} always-copy=true ! '
+            'videoconvert ! videoscale ! '
+            f'video/x-raw,format=RGB,width={self.width},height={self.height} ! '
+            'appsink name=sink emit-signals=false max-buffers=1 drop=true sync=false'
+        )
+        self._pipeline = Gst.parse_launch(pipeline)
+        self._sink = self._pipeline.get_by_name('sink')
+        if self._sink is None:
+            raise host.HostError('La captura no tiene un receptor de imágenes.')
+        if self._pipeline.set_state(Gst.State.PLAYING) == Gst.StateChangeReturn.FAILURE:
+            raise host.HostError('No se pudo iniciar la captura de pantalla de KDE.')
+
 
 HELPER = BASE / 'kwin-helper/build/tandem-kwin-helper'
 sesion_conservada = None
+
+
+class PantallaVirtualCerrada(RuntimeError):
+    """KDE cerró la pantalla virtual durante la sesión."""
 
 
 class CambioAExtendida(Exception):
@@ -47,8 +61,42 @@ def configuracion_pantallas():
                              o.get('enabled', True), o.get('currentModeId'),
                              o.get('pos', {}).get('x'), o.get('pos', {}).get('y'),
                              o.get('rotation'), o.get('scale')) for o in salidas))
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError):
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):
         return None
+
+
+class MonitorPantallas:
+    """Consulta KDE en segundo plano sin detener el envío de imágenes."""
+
+    def __init__(self, intervalo=1.5):
+        self.intervalo = intervalo
+        self.eventos = queue.Queue(maxsize=1)
+        self.detener = threading.Event()
+        self.hilo = threading.Thread(target=self._vigilar, daemon=True)
+
+    def iniciar(self):
+        self.hilo.start()
+
+    def _vigilar(self):
+        while not self.detener.is_set():
+            actual = configuracion_pantallas()
+            if actual is not None and not self.detener.is_set():
+                try:
+                    self.eventos.get_nowait()
+                except queue.Empty:
+                    pass
+                self.eventos.put_nowait(actual)
+            if self.detener.wait(self.intervalo):
+                break
+
+    def leer(self):
+        try:
+            return self.eventos.get_nowait()
+        except queue.Empty:
+            return None
+
+    def cerrar(self):
+        self.detener.set()
 
 
 def enviar_fotograma(session, fps=30):
@@ -65,11 +113,13 @@ def main():
     parser = argparse.ArgumentParser(description='Pantalla virtual KDE para XDisplay')
     parser.add_argument('--segundos', type=int, default=0)
     parser.add_argument('--fps', type=int, default=30, choices=range(1, 61), metavar='1-60', help='Límite de fotogramas por segundo (predeterminado: 30)')
+    parser.add_argument('--resolucion', choices=('1280x960', '1024x768'), default='1280x960', help='Resolución experimental de la pantalla virtual')
     parser.add_argument('--estadisticas', action='store_true', help='Mostrar captura y envío cada cinco segundos')
     args = parser.parse_args()
+    ancho, alto = map(int, args.resolucion.split('x'))
     if not HELPER.exists():
         subprocess.run(['make', '-C', str(HELPER.parent.parent)], check=True)
-    helper = subprocess.Popen([str(HELPER), '--name', 'iDisplayConnect', '--width', '1280', '--height', '960'],
+    helper = subprocess.Popen([str(HELPER), '--name', 'iDisplayConnect', '--width', str(ancho), '--height', str(alto)],
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
     events = queue.Queue()
     threading.Thread(target=lambda: [events.put(line) for line in helper.stdout], daemon=True).start()
@@ -77,6 +127,7 @@ def main():
     session = sesion_conservada
     sesion_conservada = None
     recuperar = False
+    monitor = None
     try:
         deadline = time.monotonic() + 10
         node = None
@@ -95,7 +146,7 @@ def main():
         if node is None:
             raise RuntimeError('KDE no respondió al crear la pantalla virtual.')
         print('Pantalla virtual creada. Conectando con XDisplay…', flush=True)
-        source = CapturaKWin(node, fps=args.fps)
+        source = CapturaKWin(node, fps=args.fps, width=ancho, height=alto)
         source.start()
         source.next_payload()
         if session is None:
@@ -115,14 +166,15 @@ def main():
             print('iPad conectado: sesión recuperada', flush=True)
         print('Usa las opciones de pantalla de KDE para duplicar o extender. Ctrl+C para salir.', flush=True)
         end = time.monotonic() + args.segundos if args.segundos else None
-        configuracion = configuracion_pantallas()
-        proxima_revision = time.monotonic() + 1.5
+        configuracion = None
+        monitor = MonitorPantallas()
+        monitor.iniciar()
         ultimo_informe = time.monotonic()
         ultima_captura = source.frames_captured
         ultimo_envio = session.stats.frames_sent
         while end is None or time.monotonic() < end:
             if helper.poll() is not None:
-                raise RuntimeError('La pantalla virtual se cerró en KDE.')
+                raise PantallaVirtualCerrada('La pantalla virtual se cerró en KDE.')
             enviar_fotograma(session, fps=args.fps)
             ahora = time.monotonic()
             if args.estadisticas and ahora - ultimo_informe >= 5:
@@ -132,32 +184,31 @@ def main():
                 ultimo_informe = ahora
                 ultima_captura = source.frames_captured
                 ultimo_envio = session.stats.frames_sent
-            if time.monotonic() >= proxima_revision:
-                actual = configuracion_pantallas()
-                proxima_revision = time.monotonic() + 1.5
-                if actual is not None and configuracion is not None and actual != configuracion:
+            actual = monitor.leer()
+            if actual is not None:
+                if configuracion is not None and actual != configuracion:
                     anterior = next((o for o in configuracion if o[0] == 'Virtual-iDisplayConnect'), None)
                     nueva = next((o for o in actual if o[0] == 'Virtual-iDisplayConnect'), None)
                     if anterior and nueva and anterior[1] and not nueva[1]:
                         raise CambioAExtendida()
                     print('Actualizando captura tras cambiar las pantallas…', flush=True)
                     source.close()
-                    source = CapturaKWin(node, fps=args.fps)
+                    source = CapturaKWin(node, fps=args.fps, width=ancho, height=alto)
                     session.source = source
                     source.start()
                     source.next_payload()
                     ultima_captura = source.frames_captured
                     ultimo_informe = time.monotonic()
                     ultimo_envio = session.stats.frames_sent
-                if actual is not None:
-                    configuracion = actual
-    except (CambioAExtendida, RuntimeError) as error:
-        if isinstance(error, CambioAExtendida) or str(error) == 'La pantalla virtual se cerró en KDE.':
-            recuperar = session is not None and session._socket is not None
+                configuracion = actual
+    except (CambioAExtendida, PantallaVirtualCerrada):
+        recuperar = session is not None and session._socket is not None
         raise
     except KeyboardInterrupt:
         print('\nSesión terminada.')
     finally:
+        if monitor is not None:
+            monitor.cerrar()
         if recuperar:
             if source:
                 source.close()
@@ -185,8 +236,8 @@ if __name__ == '__main__':
                 intentos = 0
                 print('Reconfigurando pantalla tras un cambio en KDE…', flush=True)
                 time.sleep(1)
-            except RuntimeError as error:
-                if str(error) != 'La pantalla virtual se cerró en KDE.' or intentos >= 3:
+            except PantallaVirtualCerrada:
+                if intentos >= 3:
                     raise
                 intentos += 1
                 print('Reconfigurando pantalla tras un cambio en KDE…', flush=True)

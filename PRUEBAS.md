@@ -10,7 +10,7 @@ CachyOS x86_64, KDE Plasma 6 Wayland e iPad `iPad2,5` con iOS 9.3.5 y Splashtop 
 - Imagen en el iPad, pantalla extendida y duplicada; cambios de modo comprobados de forma interactiva.
 - La interfaz abre y puede ocultarse y recuperarse desde la bandeja. El menú incluye la opción de salir y desconectar.
 - HASHI: `python3 -m unittest discover -s tests -t .` desde `hashi/python`: 289 pruebas, 11 omitidas en el entorno de la prueba.
-- iDisplayConnect: `.venv/bin/python -m unittest discover -s tests -v` comprueba el ritmo del bucle de envío.
+- iDisplayConnect: `.venv/bin/python -m unittest discover -s tests -v` comprueba el ritmo del bucle y la lectura de pantallas, incluidos los fallos de KDE y una consulta lenta en segundo plano.
 - Se ha construido un AppImage y comprobado su arranque, conexión USB e imagen en el equipo indicado. El AppImage conserva dependencias del sistema, por lo que no se ha validado como paquete universal.
 
 ## Rendimiento
@@ -20,3 +20,5 @@ Durante una sesión conectada de la beta inicial se observó aproximadamente 41,
 En una prueba posterior con límite de 30 fps, la persona usuaria confirmó una mejora visual de la fluidez. En intervalos de cinco segundos se observaron capturas entre 16,7 y 24,1 fps y envíos entre 5,4 y 22,7 fps; las cifras variaron con la actividad y el envío evita repetir imágenes sin cambios, por lo que no representan una velocidad de pantalla constante. No se midió el consumo de CPU de esta configuración ni la latencia.
 
 Con el límite configurado en 60 fps y movimiento de ventanas se observaron muestras de cinco segundos de hasta 58,4 fps de captura y 55,4 fps de envío; la persona usuaria confirmó mayor fluidez. Son mediciones puntuales de captura y envío, no una medición de fotogramas mostrados por el iPad ni garantía de 60 fps sostenidos. Se comprobó que la interfaz envía la opción de 60 fps al proceso, la bloquea durante la conexión y la libera al desconectar.
+
+La resolución experimental 1024 × 768 mostró el escritorio correctamente en el iPad de prueba, según confirmación visual. Es una comprobación breve, insuficiente para comparar rendimiento o confirmar compatibilidad con otros iPad. Con la captura habitual de 1280 × 960, se comprobó la recuperación de la sesión al cambiar a duplicado y nuevamente a extendido con la consulta de KDE en segundo plano. La interfaz se verificó con 60 fps seleccionados al abrir y la alternativa de 30 fps disponible.
