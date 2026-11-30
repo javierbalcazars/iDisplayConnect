@@ -11,7 +11,7 @@ import time
 
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gio, GLib, Gtk
+from gi.repository import GLib, Gtk
 from PIL import Image, ImageDraw, ImageFont
 import accesos
 
@@ -54,9 +54,6 @@ class Botonera(host.FrameSource):
         self.payload = None
         self.proxima_lectura = 0.0
         self.pulsado = None
-        self.modo = 'normal'
-        self.pagina = 0
-        self.disponibles = []
         self.mensaje = ''
 
     def actualizar(self):
@@ -75,39 +72,19 @@ class Botonera(host.FrameSource):
             self.payload = self.renderizar()
         return self.payload
 
-    def aplicaciones_disponibles(self):
-        apps = [a for a in Gio.AppInfo.get_all()
-                if a.should_show() and a.get_id() and a.get_id().endswith('.desktop')
-                and '/' not in a.get_id() and a.get_id() not in self.ids]
-        return sorted(apps, key=lambda app: app.get_display_name().casefold())
-
     def renderizar(self):
         imagen = Image.new('RGB', (ANCHO, ALTO), '#101d2d')
         dibujo = ImageDraw.Draw(imagen)
         dibujo.text((48, 36), 'iDisplayConnect', font=tipo_letra(42), fill='#f3f7ff')
-        titulo = {'normal': 'Accesos rápidos', 'editar': 'Toca un acceso para quitarlo',
-                  'elegir': 'Elige una aplicación'}[self.modo]
-        dibujo.text((48, 94), self.mensaje or titulo, font=tipo_letra(24), fill='#a5c9e9')
-        dibujo.rounded_rectangle((1030, 35, 1230, 105), radius=14, fill='#315c7c')
-        dibujo.text((1130, 70), {'normal': 'Editar', 'editar': 'Listo', 'elegir': 'Volver'}[self.modo],
-                    font=tipo_letra(25), fill='#ffffff', anchor='mm')
-        if self.modo == 'elegir':
-            inicio = self.pagina * accesos.MAX_ACCESOS
-            entradas = [(app.get_id(), app) for app in self.disponibles[inicio:inicio+accesos.MAX_ACCESOS]]
-        else:
-            entradas = self.apps[:]
-            if self.modo == 'editar' and len(entradas) < accesos.MAX_ACCESOS:
-                entradas.append((None, None))
+        if self.mensaje:
+            dibujo.text((48, 94), self.mensaje, font=tipo_letra(24), fill='#a5c9e9')
+        entradas = self.apps
         if not entradas:
-            texto = 'Toca Editar para agregar aplicaciones.' if self.modo == 'normal' else 'No hay aplicaciones disponibles.'
-            dibujo.text((48, 190), texto, font=tipo_letra(26), fill='#d4e5f4')
+            dibujo.text((48, 190), 'Agrega aplicaciones desde iDisplayConnect en el computador.',
+                        font=tipo_letra(26), fill='#d4e5f4')
         for i, (identificador, app) in enumerate(entradas):
             x, y, w, h = zona(i)
             dibujo.rounded_rectangle((x, y, x+w, y+h), radius=22, fill='#233c55', outline='#497798', width=2)
-            if identificador is None:
-                dibujo.text((x+w//2, y+72), '+', font=tipo_letra(72), fill='#9fd8ff', anchor='mm')
-                dibujo.text((x+w//2, y+169), 'Agregar', font=tipo_letra(24), fill='#ffffff', anchor='mm')
-                continue
             nombre = app.get_display_name() if app else identificador.removesuffix('.desktop')
             original = nombre
             icono = app.get_icon() if app else None
@@ -133,38 +110,11 @@ class Botonera(host.FrameSource):
             if nombre != original:
                 nombre = nombre[:-1] + '…' if len(nombre) > 1 else '…'
             dibujo.text((x+w//2, y+169), nombre, font=fuente, fill='#ffffff', anchor='mm')
-            if self.modo == 'editar':
-                dibujo.ellipse((x+w-46, y+10, x+w-10, y+46), fill='#ad4a52')
-                dibujo.text((x+w-28, y+28), '×', font=tipo_letra(25), fill='white', anchor='mm')
-        if self.modo == 'elegir':
-            paginas = max(1, (len(self.disponibles) + accesos.MAX_ACCESOS - 1) // accesos.MAX_ACCESOS)
-            dibujo.text((ANCHO//2, 915), f'Página {self.pagina + 1} de {paginas}', font=tipo_letra(24), fill='white', anchor='mm')
-            if self.pagina > 0:
-                dibujo.text((90, 915), '‹ Anterior', font=tipo_letra(25), fill='#a5d8ff', anchor='lm')
-            if self.pagina + 1 < paginas:
-                dibujo.text((1190, 915), 'Siguiente ›', font=tipo_letra(25), fill='#a5d8ff', anchor='rm')
         return jpeg.encode_frame(imagen)
 
     def objetivo(self, x, y):
-        if 1030 <= x < 1230 and 35 <= y < 105:
-            return ('cabecera', self.modo)
-        if self.modo == 'elegir':
-            paginas = max(1, (len(self.disponibles) + accesos.MAX_ACCESOS - 1) // accesos.MAX_ACCESOS)
-            if 875 <= y < 960:
-                if x < 300 and self.pagina > 0:
-                    return ('pagina', self.pagina - 1)
-                if x >= 980 and self.pagina + 1 < paginas:
-                    return ('pagina', self.pagina + 1)
-            entradas = self.disponibles[self.pagina * accesos.MAX_ACCESOS:(self.pagina + 1) * accesos.MAX_ACCESOS]
-            indice = en_boton(x, y, len(entradas))
-            return ('agregar', entradas[indice].get_id()) if indice is not None else None
-        cantidad = len(self.apps) + (self.modo == 'editar' and len(self.apps) < accesos.MAX_ACCESOS)
-        indice = en_boton(x, y, cantidad)
-        if indice is None:
-            return None
-        if indice == len(self.apps):
-            return ('buscar', None)
-        return ('quitar' if self.modo == 'editar' else 'abrir', self.apps[indice][0])
+        indice = en_boton(x, y, len(self.apps))
+        return self.apps[indice][0] if indice is not None else None
 
     def evento(self, registro):
         if registro.tlv_type != 7:
@@ -176,42 +126,19 @@ class Botonera(host.FrameSource):
             pulsado, self.pulsado = self.pulsado, None
             if objetivo is None or objetivo != pulsado:
                 return
-            accion, valor = objetivo
-            self.mensaje = ''
-            if accion == 'cabecera':
-                self.modo = {'normal': 'editar', 'editar': 'normal', 'elegir': 'editar'}[self.modo]
-            elif accion == 'buscar':
-                self.actualizar()
-                self.disponibles = self.aplicaciones_disponibles()
-                self.pagina = 0
-                self.modo = 'elegir'
-            elif accion == 'pagina':
-                self.pagina = valor
-            elif accion in ('agregar', 'quitar'):
+            app = next((app for identificador, app in self.apps if identificador == objetivo), None)
+            if app is not None:
                 try:
-                    actuales = accesos.leer_accesos()
-                    if accion == 'agregar' and valor not in actuales and len(actuales) < accesos.MAX_ACCESOS:
-                        accesos.guardar_accesos(actuales + [valor])
-                        self.modo = 'editar'
-                    elif accion == 'quitar':
-                        accesos.guardar_accesos([x for x in actuales if x != valor])
-                    self.actualizar()
-                except (OSError, ValueError):
-                    self.mensaje = 'No se pudieron guardar los accesos.'
-            elif accion == 'abrir':
-                app = next((app for identificador, app in self.apps if identificador == valor), None)
-                if app is not None:
-                    try:
-                        entorno = os.environ.copy()
-                        for variable in ('PYTHONPATH', 'IDISPLAY_APPIMAGE', 'APPDIR', 'APPIMAGE', 'ARGV0', 'OWD'):
-                            entorno.pop(variable, None)
-                        subprocess.Popen(['gtk-launch', valor], env=entorno, start_new_session=True,
-                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                         stderr=subprocess.DEVNULL, close_fds=True)
-                        print('Aplicación iniciada:', app.get_display_name(), flush=True)
-                    except OSError:
-                        self.mensaje = 'No se pudo abrir la aplicación.'
-            self.payload = None
+                    entorno = os.environ.copy()
+                    for variable in ('PYTHONPATH', 'IDISPLAY_APPIMAGE', 'APPDIR', 'APPIMAGE', 'ARGV0', 'OWD'):
+                        entorno.pop(variable, None)
+                    subprocess.Popen(['gtk-launch', objetivo], env=entorno, start_new_session=True,
+                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL, close_fds=True)
+                    print('Aplicación iniciada:', app.get_display_name(), flush=True)
+                except OSError:
+                    self.mensaje = 'No se pudo abrir la aplicación.'
+                    self.payload = None
 
 
 def main():

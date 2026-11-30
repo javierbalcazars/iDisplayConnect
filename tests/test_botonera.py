@@ -46,22 +46,22 @@ class AccesosTest(unittest.TestCase):
             source.evento(SimpleNamespace(tlv_type=7, field0=6, field1=60, field2=160))
             lanzar.assert_not_called()
 
-    def test_editar_y_agregar_quitar_desde_la_botonera(self):
-        with tempfile.TemporaryDirectory() as temporal, patch.dict(os.environ, {'XDG_CONFIG_HOME': temporal}):
-            source = dock.Botonera()
-            source.actualizar()
-            app = Mock()
-            app.get_id.return_value = 'org.example.Prueba.desktop'
-            source.modo = 'elegir'
-            source.disponibles = [app]
-            def tocar(x, y):
-                for tipo in (5, 6):
-                    source.evento(SimpleNamespace(tlv_type=7, field0=tipo, field1=x, field2=y))
-            tocar(60, 160)
-            self.assertEqual(accesos.leer_accesos(), ['org.example.Prueba.desktop'])
-            self.assertEqual(source.modo, 'editar')
-            tocar(60, 160)
-            self.assertEqual(accesos.leer_accesos(), [])
+    def test_la_cabecera_no_edita_ni_abre_aplicaciones(self):
+        source = dock.Botonera()
+        source.apps = [('org.example.App.desktop', Mock())]
+        with patch('dock.subprocess.Popen') as lanzar, patch('accesos.guardar_accesos') as guardar:
+            for tipo in (5, 6):
+                source.evento(SimpleNamespace(tlv_type=7, field0=tipo, field1=1100, field2=70))
+            lanzar.assert_not_called()
+            guardar.assert_not_called()
+
+    def test_pantalla_vacia_indica_configuracion_desde_pc(self):
+        source = dock.Botonera()
+        with patch('dock.ImageDraw.Draw') as crear_dibujo, patch('dock.jpeg.encode_frame', return_value=b'jpeg'):
+            source.renderizar()
+        textos = [llamada.args[1] for llamada in crear_dibujo.return_value.text.call_args_list]
+        self.assertTrue(any('computador' in texto for texto in textos))
+        self.assertFalse(any(texto in ('Editar', 'Accesos rápidos') for texto in textos))
 
     def test_no_lanza_si_se_suelta_fuera(self):
         source = dock.Botonera()
