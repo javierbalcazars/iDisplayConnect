@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Python tests and KWin helper
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source and HASHI
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Install test and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            build-essential \
+            appstream \
+            desktop-file-utils \
+            gir1.2-gtk-3.0 \
+            libwayland-bin \
+            libwayland-dev \
+            pkg-config \
+            python3-gi \
+            python3-pil
+
+      - name: Check Python and shell syntax
+        run: |
+          python3 -m py_compile interfaz.py pantalla.py dock.py accesos.py diagnostico.py detectar.py duplicar.py
+          bash -n iniciar.sh packaging/crear-appimage.sh packaging/crear-runtime-dinamico.sh
+          test "$(git -C hashi rev-parse HEAD)" = a62f85563a6920f5e3b3aba78f19818f34f0472b
+          sha256sum -c packaging/hashi-sha256.txt
+          appstreamcli validate packaging/idisplayconnect.appdata.xml
+          desktop-file-validate packaging/io.github.javierbalcazars.idisplayconnect.desktop
+
+      - name: Run application tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run HASHI tests
+        working-directory: hashi/python
+        run: python3 -m unittest discover -s tests -t . -v
+
+      - name: Build helper with warnings as errors
+        run: make -C kwin-helper EXTRA_CFLAGS=-Werror

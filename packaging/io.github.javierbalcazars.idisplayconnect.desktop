@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=iDisplayConnect
+Comment=Usa un iPad como pantalla externa o botonera táctil por USB
+Exec=AppRun
+Icon=idisplayconnect
+Categories=Utility;
+Terminal=false
+StartupNotify=false

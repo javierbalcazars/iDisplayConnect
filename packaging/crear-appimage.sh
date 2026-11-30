@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# Crea un candidato local; la distribución requiere completar la revisión legal.
+# Construye el AppImage a partir de las fuentes y entradas fijadas.
 set -euo pipefail
 RAIZ="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 APPIMAGETOOL="${APPIMAGETOOL:?Indica la ruta al AppRun de appimagetool extraído}"
 RUNTIME="${RUNTIME:?Indica la ruta al runtime x86_64 verificado}"
 PILLOW_WHEEL="${PILLOW_WHEEL:?Indica la ruta al wheel Pillow 13.0.0 cp314 x86_64}"
 SALIDA="${1:-$RAIZ/iDisplayConnect-candidato-x86_64.AppImage}"
+APPIMAGETOOL_SHA256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
 [[ ! -e "$SALIDA" ]] || { echo "El archivo de salida ya existe: $SALIDA" >&2; exit 1; }
+[[ -x "$APPIMAGETOOL" ]] || { echo 'appimagetool no existe o no es ejecutable.' >&2; exit 1; }
+printf '%s  %s\n' "$APPIMAGETOOL_SHA256" "$APPIMAGETOOL" | sha256sum -c -
 readelf -d "$RUNTIME" | grep -q 'Shared library: \[libfuse3.so' || { echo 'Se requiere el runtime enlazado dinámicamente con libfuse3.' >&2; exit 1; }
+if ldd "$RUNTIME" | grep -q 'not found'; then
+    echo 'El runtime tiene dependencias dinámicas ausentes en este sistema.' >&2
+    ldd "$RUNTIME" >&2
+    exit 1
+fi
 sha256sum "$RUNTIME"
 printf '%s  %s\n' e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d "$PILLOW_WHEEL" | sha256sum -c -
 [[ -f "$RAIZ/hashi/python/hashi_host.py" ]] || { echo 'Falta HASHI: git submodule update --init' >&2; exit 1; }
@@ -17,8 +25,9 @@ trap 'rm -rf "$TMP_BUILD"' EXIT
 APPDIR="$TMP_BUILD/AppDir"
 DATOS="$APPDIR/usr/share/idisplayconnect"
 mkdir -p "$DATOS/hashi/python" "$DATOS/kwin-helper/build" "$DATOS/licencias"
+mkdir -p "$APPDIR/usr/share/metainfo"
 make -C "$RAIZ/kwin-helper" BUILD_DIR="$TMP_BUILD/helper" >/dev/null
-cp "$RAIZ"/{interfaz.py,pantalla.py,dock.py,accesos.py,diagnostico.py,README.md,PRUEBAS.md,THIRD_PARTY.md,LICENSE} "$DATOS/"
+cp "$RAIZ"/{interfaz.py,pantalla.py,dock.py,accesos.py,diagnostico.py,README.md,PRUEBAS.md,CHANGELOG.md,THIRD_PARTY.md,LICENSE} "$DATOS/"
 cp "$RAIZ"/hashi/python/hashi_*.py "$DATOS/hashi/python/"
 cp "$RAIZ/hashi"/LICENSE-{MIT,APACHE} "$DATOS/hashi/"
 cp "$TMP_BUILD/helper/tandem-kwin-helper" "$DATOS/kwin-helper/build/"
@@ -28,6 +37,10 @@ cp "$RAIZ/packaging/runtime-LICENSE" "$DATOS/licencias/runtime-LICENSE"
 cp "$RAIZ"/packaging/*-LICENSE.txt "$DATOS/licencias/"
 cp "$RAIZ/packaging/musl-COPYRIGHT.txt" "$DATOS/licencias/"
 cp "$RAIZ/packaging/README.md" "$DATOS/licencias/CONSTRUCCION.md"
+cp "$RAIZ/packaging/idisplayconnect.appdata.xml" "$APPDIR/usr/share/metainfo/io.github.javierbalcazars.idisplayconnect.metainfo.xml"
+cp "$RAIZ/packaging/io.github.javierbalcazars.idisplayconnect.desktop" "$APPDIR/"
+appstreamcli validate "$APPDIR/usr/share/metainfo/io.github.javierbalcazars.idisplayconnect.metainfo.xml"
+desktop-file-validate "$APPDIR/io.github.javierbalcazars.idisplayconnect.desktop"
 mkdir -p "$DATOS/python"
 python3 - "$PILLOW_WHEEL" "$DATOS/python" <<'PYWHEEL'
 import pathlib, sys, zipfile
@@ -55,16 +68,6 @@ fi
 exec /usr/bin/python3 "$DIR/usr/share/idisplayconnect/interfaz.py" "$@"
 RUN
 chmod +x "$APPDIR/AppRun"
-cat > "$APPDIR/idisplayconnect.desktop" <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=iDisplayConnect
-Comment=Conecta un iPad como pantalla por USB
-Exec=AppRun
-Icon=idisplayconnect
-Categories=Utility;
-Terminal=false
-DESKTOP
 chmod -R a+rX "$APPDIR"
 ARCH=x86_64 "$APPIMAGETOOL" --runtime-file "$RUNTIME" "$APPDIR" "$SALIDA"
 printf '\nCandidato creado: %s\n' "$SALIDA"

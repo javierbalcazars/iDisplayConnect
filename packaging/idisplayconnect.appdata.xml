@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.javierbalcazars.idisplayconnect</id>
+  <name>iDisplayConnect</name>
+  <summary>Usa un iPad como pantalla o botonera táctil por USB</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Conecta un iPad con Splashtop Wired XDisplay a KDE Plasma mediante USB para ampliar o duplicar el escritorio y controlar el puntero desde la pantalla táctil.</p>
+    <p>Duplica o extiende el escritorio, controla el puntero con un dedo o abre aplicaciones desde una botonera configurable.</p>
+  </description>
+  <launchable type="desktop-id">io.github.javierbalcazars.idisplayconnect.desktop</launchable>
+  <url type="homepage">https://github.com/javierbalcazars/iDisplayConnect</url>
+  <url type="bugtracker">https://github.com/javierbalcazars/iDisplayConnect/issues</url>
+  <developer id="io.github.javierbalcazars">
+    <name>iDisplayConnect contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+</component>
