@@ -6,7 +6,7 @@ iDisplayConnect permite usar un iPad con Splashtop Wired XDisplay por USB en KDE
 
 Descarga la [última versión de prueba en GitHub](https://github.com/javierbalcazars/iDisplayConnect/releases), marca el archivo `.AppImage` como ejecutable y ábrelo. Conecta y desbloquea el iPad, abre Wired XDisplay en él, elige **Pantalla** o **Botonera táctil**, selecciona **30 o 60 fps** y pulsa **Conectar**. Para cambiar la velocidad, desconecta primero. Para cerrar el programa por completo, elige **Salir y desconectar** en el menú de su icono de bandeja.
 
-**Compatibilidad:** versión experimental probada en CachyOS x86_64 con KDE Plasma 6 Wayland y un iPad con iOS 9.3.5. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Es posible que otras distribuciones requieran dependencias adicionales; aún no se han comprobado. El modo Botonera admite toques para abrir aplicaciones; el modo Pantalla todavía no admite controlar el escritorio mediante touch. El límite predeterminado es de 60 fps y puede cambiarse a 30 fps antes de conectar; la frecuencia real depende del contenido, la conexión y el equipo. Un límite mayor puede aumentar el consumo.
+**Compatibilidad:** versión experimental probada en CachyOS x86_64 con KDE Plasma 6 Wayland y un iPad con iOS 9.3.5. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Es posible que otras distribuciones requieran dependencias adicionales; aún no se han comprobado. Ambos modos reciben toques por USB. En **Pantalla**, un dedo mueve el puntero y tocar/levantar hace clic; arrastrar mantiene pulsado mientras el dedo se mueve. El toque y el arrastre se probaron en el equipo descrito. La entrada sigue el protocolo de puntero de XDisplay y no ofrece multitáctil. El límite predeterminado es de 60 fps y puede cambiarse a 30 fps antes de conectar; la frecuencia real depende del contenido, la conexión y el equipo. Un límite mayor puede aumentar el consumo.
 
 
 
@@ -17,6 +17,14 @@ Descarga la [última versión de prueba en GitHub](https://github.com/javierbalc
 3. Toca un botón en el iPad para abrir la aplicación en el computador. Para modificar la lista, utiliza el administrador del computador; los cambios se reflejan en la botonera conectada.
 
 La lista se guarda localmente en `~/.config/iDisplayConnect/accesos.json` (o bajo `$XDG_CONFIG_HOME` si está definido). Para volver a usar el iPad como pantalla extendida, desconecta y elige **Pantalla**.
+
+## Control táctil del escritorio
+
+1. Selecciona **Pantalla** y pulsa **Conectar**.
+2. Configura duplicar o extender en las opciones de pantalla de KDE.
+3. Toca el iPad para mover el puntero y hacer clic; mantén el dedo sobre la pantalla y desplázalo para arrastrar.
+
+El iPad envía eventos de puntero de un solo dedo. No se implementan gestos multitáctiles.
 
 ## Instalar dependencias en CachyOS o Arch Linux
 

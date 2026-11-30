@@ -42,6 +42,51 @@ class CapturaKWin(host.PipeWireFrameSource):
 HELPER = BASE / 'kwin-helper/build/tandem-kwin-helper'
 sesion_conservada = None
 
+# XDisplay envía coordenadas relativas a su espacio de imagen 1280x960,
+# incluso cuando el modo de la salida virtual tiene otra resolución.
+ANCHO_ENTRADA = 1280
+ALTO_ENTRADA = 960
+BTN_LEFT = 272
+
+
+class EntradaTactil:
+    """Traduce los eventos de dedo de XDisplay a puntero y clics de KWin."""
+
+    def __init__(self, helper, ancho=ANCHO_ENTRADA, alto=ALTO_ENTRADA):
+        self.helper = helper
+        self.ancho = ancho
+        self.alto = alto
+        self.activa = True
+
+    def comando(self, registro):
+        """Devuelve los comandos KWin para un registro de entrada conocido."""
+        if registro.tlv_type != 7:
+            return ()
+        x = min(max(registro.field1, 0), self.ancho) / self.ancho
+        y = min(max(registro.field2, 0), self.alto) / self.alto
+        mover = f'pmove {x:.6f} {y:.6f}\n'
+        if registro.field0 == 10:
+            return (mover,)
+        if registro.field0 == 5:  # dedo abajo: posicionar antes de pulsar
+            return (mover, f'button {BTN_LEFT} 1\n')
+        if registro.field0 == 6:  # dedo arriba
+            return (mover, f'button {BTN_LEFT} 0\n')
+        return ()
+
+    def procesar(self, registro):
+        if not self.activa:
+            return
+        comandos = self.comando(registro)
+        if not comandos:
+            return
+        try:
+            for comando in comandos:
+                self.helper.stdin.write(comando)
+            self.helper.stdin.flush()
+        except (BrokenPipeError, OSError):
+            # El auxiliar puede terminar si el usuario desconecta la pantalla.
+            self.activa = False
+
 
 class PantallaVirtualCerrada(RuntimeError):
     """KDE cerró la pantalla virtual durante la sesión."""
@@ -99,10 +144,10 @@ class MonitorPantallas:
         self.detener.set()
 
 
-def enviar_fotograma(session, fps=30):
+def enviar_fotograma(session, fps=30, on_record=None):
     """Envía un fotograma y respeta el límite de frecuencia entre llamadas."""
     inicio = time.monotonic()
-    session.run(frames=1)
+    session.run(frames=1, on_record=on_record)
     tiempo_restante = 1 / fps - (time.monotonic() - inicio)
     if tiempo_restante > 0:
         time.sleep(tiempo_restante)
@@ -165,6 +210,8 @@ def main():
         else:
             print('iPad conectado: sesión recuperada', flush=True)
         print('Usa las opciones de pantalla de KDE para duplicar o extender. Ctrl+C para salir.', flush=True)
+        entrada = EntradaTactil(helper)
+        print('Entrada táctil activa: toca el iPad para controlar el escritorio.', flush=True)
         end = time.monotonic() + args.segundos if args.segundos else None
         configuracion = None
         monitor = MonitorPantallas()
@@ -175,7 +222,7 @@ def main():
         while end is None or time.monotonic() < end:
             if helper.poll() is not None:
                 raise PantallaVirtualCerrada('La pantalla virtual se cerró en KDE.')
-            enviar_fotograma(session, fps=args.fps)
+            enviar_fotograma(session, fps=args.fps, on_record=entrada.procesar)
             ahora = time.monotonic()
             if args.estadisticas and ahora - ultimo_informe >= 5:
                 segundos = ahora - ultimo_informe

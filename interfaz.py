@@ -242,7 +242,7 @@ class Aplicacion:
         if valor.startswith('iPad conectado:') and not self.solicitud_parada:
             self.conectado = True
             self.estado.set_text('Conectado')
-            self.detalle.set_text('Toca una aplicación en el iPad para abrirla.' if self.modo.get_active_id() == 'dock' else 'Configura duplicar o extender en las opciones de pantalla de KDE.')
+            self.detalle.set_text('Toca una aplicación en el iPad para abrirla.' if self.modo.get_active_id() == 'dock' else 'Configura duplicar o extender en KDE. Toca el iPad para controlar el escritorio.')
             self.boton.set_label('Desconectar')
             self.accion.set_label('Desconectar')
         elif valor.startswith('Reconfigurando pantalla') and not self.solicitud_parada:

@@ -921,6 +921,9 @@ static void destroy_helper(struct helper_state *helper)
     if (helper->fake_input) {
         /* Lift any finger still down rather than leave it pressed. */
         org_kde_kwin_fake_input_touch_cancel(helper->fake_input);
+        /* Also release the mouse button used for XDisplay's touch-as-pointer
+         * events, in case the connection ended between down and up. */
+        org_kde_kwin_fake_input_button(helper->fake_input, 272, 0);
         if (helper->fake_input_version >= ORG_KDE_KWIN_FAKE_INPUT_DESTROY_SINCE_VERSION) {
             org_kde_kwin_fake_input_destroy(helper->fake_input);
         } else {
