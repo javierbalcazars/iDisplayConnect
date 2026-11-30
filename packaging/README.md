@@ -6,6 +6,8 @@ La receta construye un AppImage x86_64. El entorno de construcción verificado p
 
 La compilación incorpora Pillow y sus avisos de licencia e inventarios SBOM; las demás bibliotecas dinámicas se resuelven en el sistema. El helper de KWin se compila desde su código fuente incluido. El archivo de fuentes publicado incluye el submódulo HASHI.
 
+El candidato 1.0.0 se construyó en CachyOS rolling con GCC 16.2.1, Clang 23.1.5, Wayland 1.26.0 y Python 3.14.10. Se utilizó el AppImage oficial publicado en la etiqueta 1.9.1 de appimagetool; este informa el commit `8c8c91f` y build 296. Las versiones de las bibliotecas dinámicas del equipo se registran en `PRUEBAS.md` o en el inventario del sistema de construcción.
+
 ## Entradas fijadas
 
 - **appimagetool 1.9.1 x86_64**: descarga oficial [AppImage](https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage), SHA-256 `ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0`.

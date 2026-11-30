@@ -2,7 +2,7 @@
 
 ## Entorno utilizado
 
-CachyOS x86_64, KDE Plasma 6 Wayland e iPad `iPad2,5` con iOS 9.3.5 y Splashtop Wired XDisplay conectado por USB. Los resultados describen únicamente este equipo y no garantizan el comportamiento en otros sistemas.
+CachyOS x86_64, KDE Plasma 6.8.3 con Wayland, Python 3.14.10, GStreamer 1.28.9, PipeWire 1.6.12 y usbmuxd 1.1.1; iPad `iPad2,5` con iOS 9.3.5 y Splashtop Wired XDisplay por USB. Los resultados describen únicamente este equipo y no garantizan el comportamiento en otros sistemas.
 
 ## Comprobaciones
 
