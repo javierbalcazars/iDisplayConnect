@@ -147,7 +147,10 @@ class MonitorPantallas:
 def enviar_fotograma(session, fps=30, on_record=None):
     """Envía un fotograma y respeta el límite de frecuencia entre llamadas."""
     inicio = time.monotonic()
-    session.run(frames=1, on_record=on_record)
+    if on_record is None:
+        session.run(frames=1)
+    else:
+        session.run(frames=1, on_record=on_record)
     tiempo_restante = 1 / fps - (time.monotonic() - inicio)
     if tiempo_restante > 0:
         time.sleep(tiempo_restante)
