@@ -11,8 +11,10 @@ CachyOS x86_64, KDE Plasma 6 Wayland e iPad `iPad2,5` con iOS 9.3.5 y Splashtop 
 - La interfaz abre y puede ocultarse y recuperarse desde la bandeja. El menú incluye la opción de salir y desconectar.
 - HASHI: `../../.venv/bin/python -m unittest discover -s tests -t .` desde `hashi/python`: 289 pruebas aprobadas en la configuración local. En CI algunas pruebas de entorno opcionales pueden omitirse.
 - iDisplayConnect: `.venv/bin/python -m unittest discover -s tests -v`: 20 pruebas cubren la botonera, configuración, diagnóstico, ritmo y traducción de toques a movimiento/clic, incluidos fallos del auxiliar KWin.
-- Auxiliar KWin: `make -C kwin-helper`; compilación con `-Wall -Wextra` sin avisos.
+- Auxiliar KWin: `make -C kwin-helper EXTRA_CFLAGS=-Werror`; compilación limpia sin avisos.
+- CI: las pruebas de iDisplayConnect y HASHI, la validación de metadata, la sintaxis de Python y shell, y la compilación del helper pasan en GitHub Actions.
 - Se ha construido un AppImage y comprobado su arranque, conexión USB e imagen en el equipo indicado. El AppImage conserva dependencias del sistema, por lo que no se ha validado como paquete universal.
+- El candidato 1.0.0 se construyó desde `main` con appimagetool 1.9.1; metadata, licencias y contenido del paquete se verificaron. Falta probar conexión e interacción con XDisplay desde este AppImage.
 
 ## Rendimiento
 
