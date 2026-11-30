@@ -6,7 +6,7 @@ iDisplayConnect permite usar un iPad con Splashtop Wired XDisplay por USB en KDE
 
 Descarga la [última versión estable en GitHub](https://github.com/javierbalcazars/iDisplayConnect/releases), marca el archivo `.AppImage` como ejecutable y ábrelo. Conecta y desbloquea el iPad, abre Wired XDisplay en él, elige **Pantalla** o **Botonera táctil**, selecciona **30 o 60 fps** y pulsa **Conectar**. Para cambiar la velocidad, desconecta primero. Para cerrar el programa por completo, elige **Salir y desconectar** en el menú de su icono de bandeja.
 
-**Compatibilidad verificada:** CachyOS x86_64, KDE Plasma 6 con Wayland y iPad mini 1 (`iPad2,5`) con iOS 9.3.5 y Splashtop Wired XDisplay. No se ha validado otra distribución, modelo de iPad ni versión de iOS. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Ambos modos reciben toques por USB. En **Pantalla**, un dedo mueve el puntero y tocar/levantar hace clic; arrastrar mantiene pulsado mientras el dedo se mueve. No se ofrece multitáctil. El límite predeterminado es de 60 fps y puede cambiarse a 30 fps antes de conectar; la frecuencia efectiva depende del contenido, la conexión y el equipo.
+**Compatibilidad verificada:** CachyOS x86_64, KDE Plasma 6 con Wayland y iPad mini 1 (`iPad2,5`) con iOS 9.3.5 y Splashtop Wired XDisplay. No se ha validado otra distribución, modelo de iPad ni versión de iOS. El AppImage **no es autónomo**: necesita el Python 3 del sistema con Pillow, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema. El runtime AppImage es estático y no necesita `libfuse3.so.4`, pero el sistema aún debe permitir montajes FUSE. Ambos modos reciben toques por USB. En **Pantalla**, un dedo mueve el puntero y tocar/levantar hace clic; arrastrar mantiene pulsado mientras el dedo se mueve. No se ofrece multitáctil. El límite predeterminado es de 60 fps y puede cambiarse a 30 fps antes de conectar; la frecuencia efectiva depende del contenido, la conexión y el equipo.
 
 
 
@@ -33,16 +33,16 @@ El iPad envía eventos de puntero de un solo dedo. No se implementan gestos mult
 En una sesión de **KDE Plasma con Wayland**, instala los paquetes necesarios con:
 
 ```bash
-sudo pacman -S --needed python python-gobject gtk3 libayatana-appindicator \
+sudo pacman -S --needed python python-pillow python-gobject gtk3 libayatana-appindicator \
   gstreamer gst-plugins-base-libs gst-plugin-pipewire pipewire wireplumber \
   usbmuxd libkscreen fuse3 zstd xz lzo lz4 wayland kdialog
 ```
 
-El comando instala o conserva PipeWire y WirePlumber como gestor de sesión; si tu sistema utiliza otro gestor, revisa cualquier conflicto que indique Pacman. KDE Plasma debe estar instalado y abierto en Wayland. El AppImage incluye Pillow, por lo que no hace falta instalarlo por separado para esa versión. `kdialog` permite mostrar avisos gráficos y `libimobiledevice` es opcional para diagnosticar el USB.
+El comando instala o conserva PipeWire y WirePlumber como gestor de sesión; si tu sistema utiliza otro gestor, revisa cualquier conflicto que indique Pacman. KDE Plasma debe estar instalado y abierto en Wayland. `python-pillow` proporciona Pillow al Python del sistema, de modo que el AppImage no depende de una versión fija de Python. `kdialog` permite mostrar avisos gráficos y `libimobiledevice` es opcional para diagnosticar el USB.
 
-Comprueba que `python3 --version` muestre **Python 3.14.x**: el Pillow incluido fue construido para esa versión. La instalación de paquetes no garantiza esa versión en el futuro ni en otras distribuciones. El AppImage está probado solo en CachyOS; las instrucciones de otros sistemas aún no están verificadas.
+Comprueba que `python3 --version` corresponda al Python de tu distribución y que `python3 -c 'from PIL import Image'` no dé error. El AppImage está probado solo en CachyOS; las instrucciones de otros sistemas aún no están verificadas.
 
-Al iniciar el AppImage, el programa comprueba Python, Pillow, KDE/Wayland, PyGObject, GTK, Ayatana AppIndicator, `kscreen-doctor`, `usbmuxd` y los componentes GStreamer que necesita. Si detecta un problema, muestra un aviso con los detalles cuando `kdialog` está disponible; también lo escribe en la terminal. El diagnóstico no instala nada ni comprueba todos los servicios, permisos o dispositivos USB. Algunas dependencias del runtime, como `libfuse3.so.4`, se cargan **antes** de que pueda ejecutarse el diagnóstico; si falta alguna, la ventana puede no abrir. Ejecuta el AppImage desde una terminal para ver el error y consulta sus bibliotecas con `ldd ./iDisplayConnect-*.AppImage` (usando el nombre exacto de tu archivo).
+Al iniciar el AppImage, el programa comprueba Python, Pillow, KDE/Wayland, PyGObject, GTK, Ayatana AppIndicator, `kscreen-doctor`, `usbmuxd` y los componentes GStreamer que necesita. Si detecta un problema, muestra un aviso con los detalles cuando `kdialog` está disponible; también lo escribe en la terminal. El diagnóstico no instala nada ni comprueba todos los servicios, permisos o dispositivos USB. Si el kernel o los permisos del sistema impiden montar imágenes FUSE, el runtime puede fallar antes del diagnóstico; ejecútalo desde una terminal para ver el mensaje. Como alternativa temporal, prueba `./iDisplayConnect-vX.Y.Z-x86_64.AppImage --appimage-extract-and-run` con el nombre exacto del archivo.
 
 ## Código fuente
 
@@ -50,11 +50,10 @@ Al iniciar el AppImage, el programa comprueba Python, Pillow, KDE/Wayland, PyGOb
 git clone --recurse-submodules https://github.com/javierbalcazars/iDisplayConnect.git
 cd iDisplayConnect
 python3 -m venv --system-site-packages .venv
-.venv/bin/python -m pip install 'Pillow==13.0.0'
 ./iniciar.sh
 ```
 
-Para compilar el auxiliar de KWin se necesitan compilador C, make, pkg-config, wayland-scanner y cabeceras de Wayland. El programa lo compila al iniciarse si falta. El entorno debe poder importar PyGObject, GTK 3 y Ayatana AppIndicator. Para comprobar la detección USB puede ejecutarse `./detectar.py` con libimobiledevice instalado. La construcción y lista de comprobación para publicar el AppImage están en [packaging/README.md](packaging/README.md). El archivo `duplicar.py` conserva el modo antiguo de capturas con Spectacle y no se usa en la aplicación principal. Para probar la resolución nativa del iPad mini de primera generación desde la terminal: `.venv/bin/python pantalla.py --fps 60 --resolucion 1024x768`. La resolución habitual sigue siendo 1280 × 960.
+Para compilar el auxiliar de KWin desde las fuentes se necesitan compilador C, make, pkg-config, wayland-scanner y cabeceras de Wayland. El AppImage distribuido ya incluye el auxiliar compilado; al ejecutar desde las fuentes, el programa lo compila si falta. El entorno debe poder importar Pillow, PyGObject, GTK 3 y Ayatana AppIndicator. Para comprobar la detección USB puede ejecutarse `./detectar.py` con libimobiledevice instalado. La construcción y lista de comprobación para publicar el AppImage están en [packaging/README.md](packaging/README.md). Para probar la resolución nativa del iPad mini de primera generación desde la terminal: `.venv/bin/python pantalla.py --fps 60 --resolucion 1024x768`. La resolución habitual sigue siendo 1280 × 960.
 
 ## Pruebas y limitaciones
 

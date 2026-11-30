@@ -26,6 +26,10 @@ class DiagnosticoTest(unittest.TestCase):
         with patch.object(diagnostico.importlib, 'import_module', side_effect=self.importar), patch.object(diagnostico.shutil, 'which', return_value='/usr/bin/ejecutable'):
             self.assertEqual(diagnostico.comprobar(), [])
 
+    def test_appimage_usa_la_version_de_python_del_sistema(self):
+        with patch.dict(os.environ, {'IDISPLAY_APPIMAGE': '1'}), patch.object(diagnostico.sys, 'version_info', (3, 13, 0)), patch.object(diagnostico.importlib, 'import_module', side_effect=self.importar), patch.object(diagnostico.shutil, 'which', return_value='/usr/bin/ejecutable'):
+            self.assertEqual(diagnostico.comprobar(), [])
+
     def test_identifica_elemento_faltante_y_executable(self):
         self.gst.ElementFactory.find.side_effect = lambda n: None if n == 'pipewiresrc' else object()
         with patch.object(diagnostico.importlib, 'import_module', side_effect=self.importar), patch.object(diagnostico.shutil, 'which', side_effect=lambda n: None if n == 'usbmuxd' else '/usr/bin/ejecutable'):

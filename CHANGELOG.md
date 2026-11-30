@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Sin publicar
+
+- El AppImage usa Pillow del sistema y ya no exige Python 3.14 específicamente.
+- El runtime estático oficial evita depender de `libfuse3.so.4` como biblioteca dinámica del sistema.
+- Se retiró el script antiguo de duplicación basado en capturas de Spectacle.
+
 ## 1.0.0 — 2026-11-30
 
 Primera versión estable de iDisplayConnect para el entorno de soporte descrito en el README.

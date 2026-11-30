@@ -36,8 +36,8 @@ jobs:
 
       - name: Check Python and shell syntax
         run: |
-          python3 -m py_compile interfaz.py pantalla.py dock.py accesos.py diagnostico.py detectar.py duplicar.py
-          bash -n iniciar.sh packaging/crear-appimage.sh packaging/crear-runtime-dinamico.sh
+          python3 -m py_compile interfaz.py pantalla.py dock.py accesos.py diagnostico.py detectar.py
+          bash -n iniciar.sh packaging/crear-appimage.sh packaging/descargar-runtime-estatico.sh
           test "$(git -C hashi rev-parse HEAD)" = a62f85563a6920f5e3b3aba78f19818f34f0472b
           sha256sum -c packaging/hashi-sha256.txt
           idisplay_appdir="$(mktemp -d)"
@@ -46,6 +46,9 @@ jobs:
           cp packaging/io.github.javierbalcazars.idisplayconnect.desktop "$idisplay_appdir/usr/share/applications/"
           appstreamcli validate "$idisplay_appdir/usr/share/metainfo/io.github.javierbalcazars.idisplayconnect.appdata.xml"
           desktop-file-validate "$idisplay_appdir/usr/share/applications/io.github.javierbalcazars.idisplayconnect.desktop"
+
+      - name: Verify static AppImage runtime
+        run: ./packaging/descargar-runtime-estatico.sh "$RUNNER_TEMP/idisplayconnect-runtime-x86_64"
 
       - name: Run application tests
         run: python3 -m unittest discover -s tests -v

@@ -4,20 +4,17 @@ set -euo pipefail
 RAIZ="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 APPIMAGETOOL="${APPIMAGETOOL:?Indica la ruta al AppRun de appimagetool extraído}"
 RUNTIME="${RUNTIME:?Indica la ruta al runtime x86_64 verificado}"
-PILLOW_WHEEL="${PILLOW_WHEEL:?Indica la ruta al wheel Pillow 13.0.0 cp314 x86_64}"
 SALIDA="${1:-$RAIZ/iDisplayConnect-candidato-x86_64.AppImage}"
 APPIMAGETOOL_SHA256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
 [[ ! -e "$SALIDA" ]] || { echo "El archivo de salida ya existe: $SALIDA" >&2; exit 1; }
 [[ -x "$APPIMAGETOOL" ]] || { echo 'appimagetool no existe o no es ejecutable.' >&2; exit 1; }
 printf '%s  %s\n' "$APPIMAGETOOL_SHA256" "$APPIMAGETOOL" | sha256sum -c -
-readelf -d "$RUNTIME" | grep -q 'Shared library: \[libfuse3.so' || { echo 'Se requiere el runtime enlazado dinámicamente con libfuse3.' >&2; exit 1; }
-if ldd "$RUNTIME" | grep -q 'not found'; then
-    echo 'El runtime tiene dependencias dinámicas ausentes en este sistema.' >&2
-    ldd "$RUNTIME" >&2
+if readelf -d "$RUNTIME" | grep -q '(NEEDED)'; then
+    echo 'El runtime debe ser estático y no depender de bibliotecas dinámicas.' >&2
+    readelf -d "$RUNTIME" >&2
     exit 1
 fi
 sha256sum "$RUNTIME"
-printf '%s  %s\n' e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d "$PILLOW_WHEEL" | sha256sum -c -
 [[ -f "$RAIZ/hashi/python/hashi_host.py" ]] || { echo 'Falta HASHI: git submodule update --init' >&2; exit 1; }
 (cd "$RAIZ" && sha256sum -c packaging/hashi-sha256.txt)
 TMP_BUILD="$(mktemp -d)"
@@ -44,17 +41,6 @@ cp "$RAIZ/packaging/io.github.javierbalcazars.idisplayconnect.desktop" "$APPDIR/
 appstreamcli validate "$APPDIR/usr/share/metainfo/io.github.javierbalcazars.idisplayconnect.appdata.xml"
 desktop-file-validate "$APPDIR/io.github.javierbalcazars.idisplayconnect.desktop"
 desktop-file-validate "$APPDIR/usr/share/applications/io.github.javierbalcazars.idisplayconnect.desktop"
-mkdir -p "$DATOS/python"
-python3 - "$PILLOW_WHEEL" "$DATOS/python" <<'PYWHEEL'
-import pathlib, sys, zipfile
-with zipfile.ZipFile(sys.argv[1]) as wheel:
-    root = pathlib.Path(sys.argv[2]).resolve()
-    for item in wheel.infolist():
-        target = (root / item.filename).resolve()
-        if not target.is_relative_to(root):
-            raise ValueError('Ruta insegura dentro del wheel')
-    wheel.extractall(root)
-PYWHEEL
 cp "$RAIZ/idisplayconnect.png" "$APPDIR/idisplayconnect.png"
 cat > "$APPDIR/AppRun" <<'RUN'
 #!/bin/sh
@@ -62,7 +48,7 @@ DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 export PYTHONPATH="$DIR/usr/share/idisplayconnect/python${PYTHONPATH:+:$PYTHONPATH}"
 export IDISPLAY_APPIMAGE=1
 if [ ! -x /usr/bin/python3 ]; then
-    MENSAJE='No se encontró /usr/bin/python3. Este AppImage requiere Python 3.14; consulta el README de iDisplayConnect.'
+    MENSAJE='No se encontró /usr/bin/python3. Instala Python y las dependencias del sistema indicadas en el README de iDisplayConnect.'
     printf '%s\n' "$MENSAJE" >&2
     if command -v kdialog >/dev/null 2>&1; then kdialog --title iDisplayConnect --error "$MENSAJE"; fi
     exit 1

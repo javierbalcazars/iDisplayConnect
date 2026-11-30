@@ -6,21 +6,12 @@ import shutil
 import subprocess
 import sys
 
-PAQUETES_ARCH = (
-    'python python-gobject gtk3 libayatana-appindicator gstreamer '
-    'gst-plugins-base-libs gst-plugin-pipewire pipewire wireplumber '
-    'usbmuxd libkscreen fuse3 zstd xz lzo lz4 wayland kdialog'
-)
-
-
 def comprobar():
     problemas = []
-    if os.environ.get('IDISPLAY_APPIMAGE') == '1' and sys.version_info[:2] != (3, 14):
-        problemas.append('Esta versión del AppImage necesita Python 3.14 del sistema.')
     try:
         importlib.import_module('PIL._imaging')
     except (ImportError, OSError) as error:
-        problemas.append(f'Pillow o su biblioteca nativa no está disponible: {error}')
+        problemas.append(f'Pillow no está disponible para el Python del sistema; instala python-pillow: {error}')
     if not shutil.which('kscreen-doctor'):
         problemas.append('Falta kscreen-doctor (paquete libkscreen en Arch/CachyOS).')
     if not shutil.which('usbmuxd'):
