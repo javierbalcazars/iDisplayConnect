@@ -40,8 +40,12 @@ jobs:
           bash -n iniciar.sh packaging/crear-appimage.sh packaging/crear-runtime-dinamico.sh
           test "$(git -C hashi rev-parse HEAD)" = a62f85563a6920f5e3b3aba78f19818f34f0472b
           sha256sum -c packaging/hashi-sha256.txt
-          appstreamcli validate packaging/idisplayconnect.appdata.xml
-          desktop-file-validate packaging/io.github.javierbalcazars.idisplayconnect.desktop
+          idisplay_appdir="$(mktemp -d)"
+          mkdir -p "$idisplay_appdir/usr/share/metainfo" "$idisplay_appdir/usr/share/applications"
+          cp packaging/idisplayconnect.appdata.xml "$idisplay_appdir/usr/share/metainfo/io.github.javierbalcazars.idisplayconnect.appdata.xml"
+          cp packaging/io.github.javierbalcazars.idisplayconnect.desktop "$idisplay_appdir/usr/share/applications/"
+          appstreamcli validate "$idisplay_appdir/usr/share/metainfo/io.github.javierbalcazars.idisplayconnect.appdata.xml"
+          desktop-file-validate "$idisplay_appdir/usr/share/applications/io.github.javierbalcazars.idisplayconnect.desktop"
 
       - name: Run application tests
         run: python3 -m unittest discover -s tests -v
