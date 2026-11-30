@@ -10,7 +10,7 @@ CachyOS x86_64, KDE Plasma 6 Wayland e iPad `iPad2,5` con iOS 9.3.5 y Splashtop 
 - Imagen en el iPad, pantalla extendida y duplicada; cambios de modo comprobados de forma interactiva.
 - La interfaz abre y puede ocultarse y recuperarse desde la bandeja. El menú incluye la opción de salir y desconectar.
 - HASHI: `python3 -m unittest discover -s tests -t .` desde `hashi/python`: 289 pruebas, 11 omitidas en el entorno de la prueba.
-- iDisplayConnect: `.venv/bin/python -m unittest discover -s tests -v` comprueba el ritmo del bucle y la lectura de pantallas, incluidos los fallos de KDE y una consulta lenta en segundo plano.
+- iDisplayConnect: `.venv/bin/python -m unittest discover -s tests -v` comprueba el ritmo del bucle y la lectura de pantallas, incluidos los fallos de KDE, una consulta lenta en segundo plano y el diagnóstico de dependencias.
 - Se ha construido un AppImage y comprobado su arranque, conexión USB e imagen en el equipo indicado. El AppImage conserva dependencias del sistema, por lo que no se ha validado como paquete universal.
 
 ## Rendimiento

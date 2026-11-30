@@ -8,6 +8,23 @@ Descarga la [última versión de prueba en GitHub](https://github.com/javierbalc
 
 **Compatibilidad:** versión experimental probada en CachyOS x86_64 con KDE Plasma 6 Wayland y un iPad con iOS 9.3.5. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Es posible que otras distribuciones requieran dependencias adicionales; aún no se han comprobado. La entrada táctil no está implementada. El límite predeterminado es de 60 fps y puede cambiarse a 30 fps antes de conectar; la frecuencia real depende del contenido, la conexión y el equipo. Un límite mayor puede aumentar el consumo.
 
+
+## Instalar dependencias en CachyOS o Arch Linux
+
+En una sesión de **KDE Plasma con Wayland**, instala los paquetes necesarios con:
+
+```bash
+sudo pacman -S --needed python python-gobject gtk3 libayatana-appindicator \
+  gstreamer gst-plugins-base-libs gst-plugin-pipewire pipewire wireplumber \
+  usbmuxd libkscreen fuse3 zstd xz lzo lz4 wayland kdialog
+```
+
+El comando instala o conserva PipeWire y WirePlumber como gestor de sesión; si tu sistema utiliza otro gestor, revisa cualquier conflicto que indique Pacman. KDE Plasma debe estar instalado y abierto en Wayland. El AppImage incluye Pillow, por lo que no hace falta instalarlo por separado para esa versión. `kdialog` permite mostrar avisos gráficos y `libimobiledevice` es opcional para diagnosticar el USB.
+
+Comprueba que `python3 --version` muestre **Python 3.14.x**: el Pillow incluido fue construido para esa versión. La instalación de paquetes no garantiza esa versión en el futuro ni en otras distribuciones. El AppImage está probado solo en CachyOS; las instrucciones de otros sistemas aún no están verificadas.
+
+Al iniciar el AppImage, el programa comprueba Python, Pillow, KDE/Wayland, PyGObject, GTK, Ayatana AppIndicator, `kscreen-doctor`, `usbmuxd` y los componentes GStreamer que necesita. Si detecta un problema, muestra un aviso con los detalles cuando `kdialog` está disponible; también lo escribe en la terminal. El diagnóstico no instala nada ni comprueba todos los servicios, permisos o dispositivos USB. Algunas dependencias del runtime, como `libfuse3.so.4`, se cargan **antes** de que pueda ejecutarse el diagnóstico; si falta alguna, la ventana puede no abrir. Ejecuta el AppImage desde una terminal para ver el error y consulta sus bibliotecas con `ldd ./iDisplayConnect-*.AppImage` (usando el nombre exacto de tu archivo).
+
 ## Código fuente
 
 ```bash

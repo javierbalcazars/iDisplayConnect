@@ -18,7 +18,7 @@ APPDIR="$TMP_BUILD/AppDir"
 DATOS="$APPDIR/usr/share/idisplayconnect"
 mkdir -p "$DATOS/hashi/python" "$DATOS/kwin-helper/build" "$DATOS/licencias"
 make -C "$RAIZ/kwin-helper" BUILD_DIR="$TMP_BUILD/helper" >/dev/null
-cp "$RAIZ"/{interfaz.py,pantalla.py,README.md,PRUEBAS.md,THIRD_PARTY.md,LICENSE} "$DATOS/"
+cp "$RAIZ"/{interfaz.py,pantalla.py,diagnostico.py,README.md,PRUEBAS.md,THIRD_PARTY.md,LICENSE} "$DATOS/"
 cp "$RAIZ"/hashi/python/hashi_*.py "$DATOS/hashi/python/"
 cp "$RAIZ/hashi"/LICENSE-{MIT,APACHE} "$DATOS/hashi/"
 cp "$TMP_BUILD/helper/tandem-kwin-helper" "$DATOS/kwin-helper/build/"
@@ -44,6 +44,14 @@ cat > "$APPDIR/AppRun" <<'RUN'
 #!/bin/sh
 DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 export PYTHONPATH="$DIR/usr/share/idisplayconnect/python${PYTHONPATH:+:$PYTHONPATH}"
+export IDISPLAY_APPIMAGE=1
+if [ ! -x /usr/bin/python3 ]; then
+    MENSAJE='No se encontró /usr/bin/python3. Este AppImage requiere Python 3.14; consulta el README de iDisplayConnect.'
+    printf '%s\n' "$MENSAJE" >&2
+    if command -v kdialog >/dev/null 2>&1; then kdialog --title iDisplayConnect --error "$MENSAJE"; fi
+    exit 1
+fi
+/usr/bin/python3 "$DIR/usr/share/idisplayconnect/diagnostico.py" || exit 1
 exec /usr/bin/python3 "$DIR/usr/share/idisplayconnect/interfaz.py" "$@"
 RUN
 chmod +x "$APPDIR/AppRun"
