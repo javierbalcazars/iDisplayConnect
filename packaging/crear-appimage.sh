@@ -61,3 +61,17 @@ chmod -R a+rX "$APPDIR"
 ARCH=x86_64 "$APPIMAGETOOL" --runtime-file "$RUNTIME" "$APPDIR" "$SALIDA"
 printf '\nCandidato creado: %s\n' "$SALIDA"
 sha256sum "$SALIDA"
+
+# La limpieza solo afecta los AppImages de iDisplayConnect en el directorio
+# de salida y se realiza después de que la construcción haya terminado bien.
+DIR_SALIDA="$(cd -- "$(dirname -- "$SALIDA")" && pwd)"
+NOMBRE_SALIDA="$(basename -- "$SALIDA")"
+case "$NOMBRE_SALIDA" in
+    iDisplayConnect*.AppImage)
+        ENLACE_TEMP="$DIR_SALIDA/.idisplayconnect-actual-$$"
+        ln -s -- "$NOMBRE_SALIDA" "$ENLACE_TEMP"
+        mv -Tf -- "$ENLACE_TEMP" "$DIR_SALIDA/iDisplayConnect-actual.AppImage"
+        find "$DIR_SALIDA" -maxdepth 1 -type f -name 'iDisplayConnect*.AppImage' ! -name "$NOMBRE_SALIDA" -delete
+        ;;
+    *) echo 'El nombre no sigue el formato iDisplayConnect*.AppImage; no se han eliminado versiones anteriores.' ;;
+esac

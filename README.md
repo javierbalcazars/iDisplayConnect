@@ -6,7 +6,7 @@ iDisplayConnect permite usar un iPad con Splashtop Wired XDisplay como pantalla 
 
 Descarga la [última versión de prueba en GitHub](https://github.com/javierbalcazars/iDisplayConnect/releases), marca el archivo `.AppImage` como ejecutable y ábrelo. Conecta y desbloquea el iPad, abre Wired XDisplay en él y pulsa **Conectar**. Para cerrar el programa por completo, elige **Salir y desconectar** en el menú de su icono de bandeja.
 
-**Compatibilidad:** versión experimental probada en CachyOS x86_64 con KDE Plasma 6 Wayland y un iPad con iOS 9.3.5. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Es posible que otras distribuciones requieran dependencias adicionales; aún no se han comprobado. La entrada táctil no está implementada.
+**Compatibilidad:** versión experimental probada en CachyOS x86_64 con KDE Plasma 6 Wayland y un iPad con iOS 9.3.5. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Es posible que otras distribuciones requieran dependencias adicionales; aún no se han comprobado. La entrada táctil no está implementada. El límite predeterminado de transmisión es de 30 fps; la frecuencia real depende del contenido, la conexión y el equipo.
 
 ## Código fuente
 

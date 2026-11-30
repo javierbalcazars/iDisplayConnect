@@ -51,7 +51,7 @@ def configuracion_pantallas():
         return None
 
 
-def enviar_fotograma(session, fps=15):
+def enviar_fotograma(session, fps=30):
     """Envía un fotograma y respeta el límite de frecuencia entre llamadas."""
     inicio = time.monotonic()
     session.run(frames=1)
@@ -64,6 +64,8 @@ def main():
     global sesion_conservada
     parser = argparse.ArgumentParser(description='Pantalla virtual KDE para XDisplay')
     parser.add_argument('--segundos', type=int, default=0)
+    parser.add_argument('--fps', type=int, default=30, choices=range(1, 61), metavar='1-60', help='Límite de fotogramas por segundo (predeterminado: 30)')
+    parser.add_argument('--estadisticas', action='store_true', help='Mostrar captura y envío cada cinco segundos')
     args = parser.parse_args()
     if not HELPER.exists():
         subprocess.run(['make', '-C', str(HELPER.parent.parent)], check=True)
@@ -93,11 +95,11 @@ def main():
         if node is None:
             raise RuntimeError('KDE no respondió al crear la pantalla virtual.')
         print('Pantalla virtual creada. Conectando con XDisplay…', flush=True)
-        source = CapturaKWin(node, fps=15)
+        source = CapturaKWin(node, fps=args.fps)
         source.start()
         source.next_payload()
         if session is None:
-            session = host.HostSession(source=source, fps=15, inject=False)
+            session = host.HostSession(source=source, fps=args.fps, inject=False)
         else:
             session.source = source
             session._last_sent = None
@@ -115,10 +117,21 @@ def main():
         end = time.monotonic() + args.segundos if args.segundos else None
         configuracion = configuracion_pantallas()
         proxima_revision = time.monotonic() + 1.5
+        ultimo_informe = time.monotonic()
+        ultima_captura = source.frames_captured
+        ultimo_envio = session.stats.frames_sent
         while end is None or time.monotonic() < end:
             if helper.poll() is not None:
                 raise RuntimeError('La pantalla virtual se cerró en KDE.')
-            enviar_fotograma(session)
+            enviar_fotograma(session, fps=args.fps)
+            ahora = time.monotonic()
+            if args.estadisticas and ahora - ultimo_informe >= 5:
+                segundos = ahora - ultimo_informe
+                print(f'Captura: {(source.frames_captured - ultima_captura) / segundos:.1f} fps; '
+                      f'envío: {(session.stats.frames_sent - ultimo_envio) / segundos:.1f} fps', flush=True)
+                ultimo_informe = ahora
+                ultima_captura = source.frames_captured
+                ultimo_envio = session.stats.frames_sent
             if time.monotonic() >= proxima_revision:
                 actual = configuracion_pantallas()
                 proxima_revision = time.monotonic() + 1.5
@@ -129,10 +142,13 @@ def main():
                         raise CambioAExtendida()
                     print('Actualizando captura tras cambiar las pantallas…', flush=True)
                     source.close()
-                    source = CapturaKWin(node, fps=15)
+                    source = CapturaKWin(node, fps=args.fps)
                     session.source = source
                     source.start()
                     source.next_payload()
+                    ultima_captura = source.frames_captured
+                    ultimo_informe = time.monotonic()
+                    ultimo_envio = session.stats.frames_sent
                 if actual is not None:
                     configuracion = actual
     except (CambioAExtendida, RuntimeError) as error:
