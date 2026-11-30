@@ -18,7 +18,7 @@ APPDIR="$TMP_BUILD/AppDir"
 DATOS="$APPDIR/usr/share/idisplayconnect"
 mkdir -p "$DATOS/hashi/python" "$DATOS/kwin-helper/build" "$DATOS/licencias"
 make -C "$RAIZ/kwin-helper" BUILD_DIR="$TMP_BUILD/helper" >/dev/null
-cp "$RAIZ"/{interfaz.py,pantalla.py,diagnostico.py,README.md,PRUEBAS.md,THIRD_PARTY.md,LICENSE} "$DATOS/"
+cp "$RAIZ"/{interfaz.py,pantalla.py,dock.py,accesos.py,diagnostico.py,README.md,PRUEBAS.md,THIRD_PARTY.md,LICENSE} "$DATOS/"
 cp "$RAIZ"/hashi/python/hashi_*.py "$DATOS/hashi/python/"
 cp "$RAIZ/hashi"/LICENSE-{MIT,APACHE} "$DATOS/hashi/"
 cp "$TMP_BUILD/helper/tandem-kwin-helper" "$DATOS/kwin-helper/build/"

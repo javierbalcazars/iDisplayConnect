@@ -1,13 +1,22 @@
 # iDisplayConnect
 
-iDisplayConnect permite usar un iPad con Splashtop Wired XDisplay como pantalla adicional por USB en KDE Plasma con Wayland. Desde KDE se puede duplicar o extender el escritorio; el botón de la aplicación conecta o desconecta el iPad, y el icono de la bandeja permite mantenerla abierta junto al reloj.
+iDisplayConnect permite usar un iPad con Splashtop Wired XDisplay por USB en KDE Plasma con Wayland. Ofrece dos modos: **Pantalla**, para duplicar o extender el escritorio desde KDE, y **Botonera táctil**, para abrir aplicaciones del computador tocando sus botones en el iPad. El icono de la bandeja permite mantener la aplicación abierta junto al reloj.
 
 ## Descargar
 
-Descarga la [última versión de prueba en GitHub](https://github.com/javierbalcazars/iDisplayConnect/releases), marca el archivo `.AppImage` como ejecutable y ábrelo. Conecta y desbloquea el iPad, abre Wired XDisplay en él y elige **30 o 60 fps** y pulsa **Conectar**. Para cambiar la velocidad, desconecta primero. Para cerrar el programa por completo, elige **Salir y desconectar** en el menú de su icono de bandeja.
+Descarga la [última versión de prueba en GitHub](https://github.com/javierbalcazars/iDisplayConnect/releases), marca el archivo `.AppImage` como ejecutable y ábrelo. Conecta y desbloquea el iPad, abre Wired XDisplay en él, elige **Pantalla** o **Botonera táctil**, selecciona **30 o 60 fps** y pulsa **Conectar**. Para cambiar la velocidad, desconecta primero. Para cerrar el programa por completo, elige **Salir y desconectar** en el menú de su icono de bandeja.
 
-**Compatibilidad:** versión experimental probada en CachyOS x86_64 con KDE Plasma 6 Wayland y un iPad con iOS 9.3.5. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Es posible que otras distribuciones requieran dependencias adicionales; aún no se han comprobado. La entrada táctil no está implementada. El límite predeterminado es de 60 fps y puede cambiarse a 30 fps antes de conectar; la frecuencia real depende del contenido, la conexión y el equipo. Un límite mayor puede aumentar el consumo.
+**Compatibilidad:** versión experimental probada en CachyOS x86_64 con KDE Plasma 6 Wayland y un iPad con iOS 9.3.5. El AppImage incluye Pillow, pero **no es autónomo**: necesita `/usr/bin/python3` versión 3.14, PyGObject, GTK 3, Ayatana AppIndicator, GStreamer con `pipewiresrc` y `appsink`, PipeWire, KDE con `kscreen-doctor`, usbmuxd y bibliotecas del sistema como `libfuse3.so.4`, zstd, zlib, lzma, lzo y lz4. Es posible que otras distribuciones requieran dependencias adicionales; aún no se han comprobado. El modo Botonera admite toques para gestionar accesos y abrir aplicaciones; el modo Pantalla todavía no admite controlar el escritorio mediante touch. El límite predeterminado es de 60 fps y puede cambiarse a 30 fps antes de conectar; la frecuencia real depende del contenido, la conexión y el equipo. Un límite mayor puede aumentar el consumo.
 
+
+
+## Usar la botonera táctil
+
+1. Selecciona **Botonera táctil** en el campo **Modo** y conecta el iPad.
+2. En el iPad, toca **Editar** y después **Agregar**. Elige una aplicación instalada; usa **Anterior** y **Siguiente** para recorrer las páginas. Puedes tener hasta 12 accesos.
+3. Para quitar una aplicación, toca **Editar** y luego su botón; pulsa **Listo** al terminar. Fuera del modo de edición, tocar el botón abre la aplicación en el computador.
+
+También puedes administrar la lista desde la ventana principal con **Administrar aplicaciones de la botonera**. La lista se guarda localmente en `~/.config/iDisplayConnect/accesos.json` (o bajo `$XDG_CONFIG_HOME` si está definido) y los cambios se reflejan en la botonera conectada. El modo Botonera usa el iPad como panel de botones; para volver a usarlo como pantalla extendida, desconecta y elige **Pantalla**.
 
 ## Instalar dependencias en CachyOS o Arch Linux
 
