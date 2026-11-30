@@ -15,6 +15,7 @@ CachyOS x86_64, KDE Plasma 6.8.3 con Wayland, Python 3.14.10, GStreamer 1.28.9, 
 - CI: las pruebas de iDisplayConnect y HASHI, la validación de metadata, la sintaxis de Python y shell, y la compilación del helper pasan en GitHub Actions.
 - Se ha construido un AppImage y comprobado su arranque, conexión USB e imagen en el equipo indicado. El AppImage conserva dependencias del sistema, por lo que no se ha validado como paquete universal.
 - El AppImage 1.0.0 se construyó desde `main` con appimagetool 1.9.1; se verificaron metadata, licencias, contenido y arranque. En una prueba interactiva de esta versión, la persona usuaria confirmó conexión USB e imagen en el iPad, toque y arrastre en modo Pantalla, y cambios entre duplicar y extender sin interrumpir la conexión. Esto valida el flujo principal en el único equipo descrito; no equivale a una prueba prolongada de estabilidad ni a validación en otros sistemas.
+- En el candidato posterior a 1.0.0, con runtime estático y Pillow del sistema, se confirmaron conexión, imagen, toque, arrastre y cambios entre duplicar y extender sin desconexión. Para esta prueba se añadió temporalmente el Pillow del entorno virtual al `PYTHONPATH`, porque `/usr/bin/python3` no tiene `python-pillow` instalado. La prueba no verifica el arranque normal hasta instalar ese paquete.
 
 ## Rendimiento
 
