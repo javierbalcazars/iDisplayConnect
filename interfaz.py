@@ -29,8 +29,8 @@ class Aplicacion:
         self.ventana.connect('delete-event', self.ocultar)
         estilo = Gtk.CssProvider()
         estilo.load_from_data(b'''
-            combobox { font-size: 15px; }
-            menu menuitem { font-size: 15px; min-height: 36px; padding: 6px 12px; }
+            combobox { font-size: 13px; }
+            menu menuitem { font-size: 13px; min-height: 26px; padding: 2px 8px; }
         ''')
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(), estilo, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
@@ -51,7 +51,7 @@ class Aplicacion:
         opciones.set_halign(Gtk.Align.CENTER)
         opciones.pack_start(Gtk.Label(label='Velocidad máxima:'), False, False, 0)
         self.velocidad = Gtk.ComboBoxText()
-        self.velocidad.set_size_request(150, 40)
+        self.velocidad.set_size_request(82, 34)
         self.velocidad.append('30', '30 fps')
         self.velocidad.append('60', '60 fps')
         self.velocidad.set_active_id('30')
