@@ -11,7 +11,7 @@ import threading
 import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('AyatanaAppIndicator3', '0.1')
-from gi.repository import Gtk, GLib, AyatanaAppIndicator3 as Indicator
+from gi.repository import Gtk, GLib, Gdk, AyatanaAppIndicator3 as Indicator
 
 BASE = pathlib.Path(__file__).resolve().parent
 
@@ -24,9 +24,17 @@ class Aplicacion:
         self.solicitud_parada = False
         self.ventana = Gtk.Window(title='iDisplayConnect')
         self.ventana.set_resizable(False)
-        self.ventana.set_default_size(390, 210)
+        self.ventana.set_default_size(390, 250)
         self.ventana.set_border_width(24)
         self.ventana.connect('delete-event', self.ocultar)
+        estilo = Gtk.CssProvider()
+        estilo.load_from_data(b'''
+            combobox { font-size: 15px; }
+            menu menuitem { font-size: 15px; min-height: 36px; padding: 6px 12px; }
+        ''')
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), estilo, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.estilo = estilo
         caja = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         self.ventana.add(caja)
         titulo = Gtk.Label()
@@ -43,6 +51,7 @@ class Aplicacion:
         opciones.set_halign(Gtk.Align.CENTER)
         opciones.pack_start(Gtk.Label(label='Velocidad máxima:'), False, False, 0)
         self.velocidad = Gtk.ComboBoxText()
+        self.velocidad.set_size_request(150, 40)
         self.velocidad.append('30', '30 fps')
         self.velocidad.append('60', '60 fps')
         self.velocidad.set_active_id('30')
